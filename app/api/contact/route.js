@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { dbConnect, collections } from "@/lib/dbConnect";
 import { contactSchema } from "@/lib/schemas";
-import { verifyFirebaseToken, isAuthError } from "@/lib/firebase/verifyToken";
+import { verifyAdminRequest, isAuthError } from "@/lib/auth/session";
 import { ObjectId } from "mongodb";
 
 export async function POST(request) {
@@ -30,7 +30,7 @@ export async function POST(request) {
 
 export async function GET(request) {
   try {
-    await verifyFirebaseToken(request);
+    await verifyAdminRequest(request);
     const collection = await dbConnect(collections.CONTACTS);
     const items = await collection.find({}).sort({ createdAt: -1 }).limit(100).toArray();
     return NextResponse.json({
@@ -52,7 +52,7 @@ export async function GET(request) {
 
 export async function DELETE(request) {
   try {
-    await verifyFirebaseToken(request);
+    await verifyAdminRequest(request);
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id || !ObjectId.isValid(id)) {

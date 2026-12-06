@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { collections, dbConnect } from "../../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../lib/auth/session";
 
 export async function PUT(req, { params }) {
   try {
-    await verifyFirebaseToken(req);
+    await verifyAdminRequest(req);
 
     const { id } = await params;
 
@@ -81,7 +81,7 @@ export async function PUT(req, { params }) {
 
 export async function DELETE(req, { params }) {
   try {
-    await verifyFirebaseToken(req);
+    await verifyAdminRequest(req);
 
     const { id } = await params;
 

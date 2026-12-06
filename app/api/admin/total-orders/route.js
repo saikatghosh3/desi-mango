@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { collections, dbConnect } from "../../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../lib/auth/session";
 
 export async function GET(request) {
   try {
-    await verifyFirebaseToken(request); // 🔒 Reject unauthenticated requests
+    await verifyAdminRequest(request); // 🔒 Reject unauthenticated requests
 
     const collection = await dbConnect(collections.ORDERS);
     const count = await collection.countDocuments();

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { collections, dbConnect } from "../../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../lib/auth/session";
 
 export async function GET(req) {
   try {
@@ -8,7 +8,7 @@ export async function GET(req) {
     const allProducts = url.searchParams.get("status") === "all";
 
     if (allProducts) {
-      await verifyFirebaseToken(req);
+      await verifyAdminRequest(req);
     }
 
     const collection = await dbConnect(collections.PRODUCTS);

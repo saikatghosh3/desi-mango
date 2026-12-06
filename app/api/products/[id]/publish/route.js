@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { collections, dbConnect } from "../../../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../../lib/auth/session";
 
 export async function PATCH(req, { params }) {
   try {
-    await verifyFirebaseToken(req);
+    await verifyAdminRequest(req);
 
     const { id } = await params;
     const { isPublish } = await req.json();

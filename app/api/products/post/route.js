@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { collections, dbConnect } from "../../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../lib/auth/session";
 
 export async function POST(request) {
   try {
-    await verifyFirebaseToken(request);
+    await verifyAdminRequest(request);
 
     const body = await request.json();
     const { name, price, weight, image, description, isPublish } = body;

@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { dbConnect, collections } from "@/lib/dbConnect";
-import { verifyFirebaseToken, isAuthError } from "@/lib/firebase/verifyToken";
+import { verifyAdminRequest, isAuthError } from "@/lib/auth/session";
 import { ObjectId } from "mongodb";
 
 export async function GET(request) {
   try {
-    await verifyFirebaseToken(request);
+    await verifyAdminRequest(request);
     const collection = await dbConnect(collections.REVIEWS);
     const reviews = await collection.find({}).sort({ createdAt: -1 }).limit(100).toArray();
     return NextResponse.json({
@@ -28,7 +28,7 @@ export async function GET(request) {
 
 export async function DELETE(request) {
   try {
-    await verifyFirebaseToken(request);
+    await verifyAdminRequest(request);
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
     if (!id || !ObjectId.isValid(id)) {
@@ -45,7 +45,7 @@ export async function DELETE(request) {
 
 export async function PATCH(request) {
   try {
-    await verifyFirebaseToken(request);
+    await verifyAdminRequest(request);
     const body = await request.json();
     const { id, status } = body || {};
     if (!id || !ObjectId.isValid(id)) {

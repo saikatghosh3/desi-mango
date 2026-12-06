@@ -7,9 +7,7 @@ import AdminShell from './AdminShell';
 import StatsCard from './StatsCard';
 import TabList from './FilterTabs';
 import OrderTable from './OrderTable';
-import { useAuth } from '../../lib/firebase/AuthContext';
-import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { auth } from '../../lib/firebase/firebase.config';
+import { useAuth } from '../../lib/auth/AuthContext';
 import {
   ShoppingBag,
   Package,
@@ -26,7 +24,7 @@ import {
 } from 'lucide-react';
 
 export default function Admin() {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, loading, login, logout } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -50,19 +48,19 @@ export default function Admin() {
     setLoginError('');
     setIsLoggingIn(true);
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      await login(email, password);
       if (typeof window !== 'undefined') {
         localStorage.setItem('adminAuth', 'true');
       }
-    } catch {
-      setLoginError('ভুল ইমেইল বা পাসওয়ার্ড');
+    } catch (err) {
+      setLoginError(err.message || 'ভুল ইমেইল বা পাসওয়ার্ড');
     } finally {
       setIsLoggingIn(false);
     }
   };
 
   const handleLogout = async () => {
-    await signOut(auth);
+    await logout();
     if (typeof window !== 'undefined') {
       localStorage.removeItem('adminAuth');
     }
@@ -286,7 +284,7 @@ export default function Admin() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@deshiam.com"
+                  placeholder="admin@gmail.com"
                   className="w-full border border-stone-200 rounded-xl pl-10 pr-4 py-3 text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition"
                   required
                 />

@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { collections, dbConnect } from "../../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../lib/auth/session";
 
 const allowedStatuses = new Set(["pending", "confirmed", "delivered"]);
 
 export async function PATCH(req, { params }) {
   try {
-    await verifyFirebaseToken(req);
+    await verifyAdminRequest(req);
 
     const { id } = await params;
 
@@ -62,7 +62,7 @@ export async function PATCH(req, { params }) {
 
 export async function DELETE(req, { params }) {
   try {
-    await verifyFirebaseToken(req);
+    await verifyAdminRequest(req);
 
     const { id } = await params;
 

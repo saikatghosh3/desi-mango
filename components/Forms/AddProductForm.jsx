@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { uploadImageToCloudinary } from '../../hooks';
 import toast from 'react-hot-toast';
-import { useAuth } from '../../lib/firebase/AuthContext';
+import { useAuth } from '../../lib/auth/AuthContext';
 import {
   Package,
   Edit2,

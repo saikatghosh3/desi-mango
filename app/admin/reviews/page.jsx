@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@/lib/firebase/AuthContext";
+import { useAuth } from "@/lib/auth/AuthContext";
 import AdminShell from "@/components/Admin/AdminShell";
 import { Star, Trash2, EyeOff, Eye, Loader2, RefreshCw } from "lucide-react";
 import toast from "react-hot-toast";

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { collections, dbConnect } from "../../../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../../lib/auth/session";
 
 const requiredEnv = ["STEADFAST_BASE_URL", "STEADFAST_API_KEY", "STEADFAST_SECRET_KEY"];
 
@@ -16,7 +16,7 @@ const getStatusPath = (courier) => {
 
 export async function GET(req, { params }) {
   try {
-    await verifyFirebaseToken(req);
+    await verifyAdminRequest(req);
 
     const missingEnv = getMissingEnv();
     if (missingEnv.length) {

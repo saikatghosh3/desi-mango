@@ -2,7 +2,7 @@ import { createHash } from "crypto";
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { collections, dbConnect } from "../../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../lib/auth/session";
 
 const hashToken = (token) => createHash("sha256").update(token).digest("hex");
 
@@ -33,7 +33,7 @@ export async function GET(request) {
     }
 
     if (hasAdminBearer(request)) {
-      await verifyFirebaseToken(request);
+      await verifyAdminRequest(request);
     } else if (!accessToken || hashToken(accessToken) !== order.orderAccessHash) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },

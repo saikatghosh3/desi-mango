@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAuthError, verifyFirebaseToken } from "../../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../../lib/auth/session";
 
 const requiredEnv = ["STEADFAST_BASE_URL", "STEADFAST_API_KEY", "STEADFAST_SECRET_KEY"];
 
@@ -7,7 +7,7 @@ const getMissingEnv = () => requiredEnv.filter((key) => !process.env[key]);
 
 export async function GET(req) {
   try {
-    await verifyFirebaseToken(req);
+    await verifyAdminRequest(req);
 
     const missingEnv = getMissingEnv();
     if (missingEnv.length) {

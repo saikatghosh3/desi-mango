@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { collections, dbConnect } from "../../../lib/dbConnect";
-import { isAuthError, verifyFirebaseToken } from "../../../lib/firebase/verifyToken";
+import { isAuthError, verifyAdminRequest } from "../../../lib/auth/session";
 
 const allowedStatuses = new Set(["pending", "confirmed", "delivered", "all"]);
 
@@ -8,7 +8,7 @@ const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export async function GET(request) {
   try {
-    await verifyFirebaseToken(request);
+    await verifyAdminRequest(request);
 
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status") || "pending";

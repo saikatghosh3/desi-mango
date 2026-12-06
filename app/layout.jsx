@@ -11,7 +11,7 @@ const hindSiliguri = Hind_Siliguri({
   weight: ["400", "500", "600", "700"],
   variable: "--font-bengali",
 });
-import { AuthProvider } from "@/lib/firebase/AuthContext";
+import { AuthProvider } from "@/lib/auth/AuthContext";
 import TanstackProvider from "../components/providers/TanstackProvider";
 import MetaPixel from "../components/MetaPixel/MetaPixel";
 

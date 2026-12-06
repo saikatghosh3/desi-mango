@@ -3,16 +3,14 @@
 import AddProductForm from '@/components/Forms/AddProductForm';
 import AdminShell from '@/components/Admin/AdminShell';
 import Link from 'next/link';
-import { useAuth } from '@/lib/firebase/AuthContext';
-import { signOut } from 'firebase/auth';
-import { auth } from '@/lib/firebase/firebase.config';
+import { useAuth } from '@/lib/auth/AuthContext';
 import { Lock } from 'lucide-react';
 
 export default function AddProductPage() {
-  const { currentUser, loading } = useAuth();
+  const { currentUser, loading, logout } = useAuth();
 
   const handleLogout = async () => {
-    await signOut(auth);
+    await logout();
     if (typeof window !== 'undefined') {
       localStorage.removeItem('adminAuth');
     }

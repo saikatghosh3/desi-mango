@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { signOut, onAuthStateChanged } from "firebase/auth";
-import { auth } from "@/lib/firebase/firebase.config";
 import Navbar from "@/components/Navbar";
 import TopBar from "@/components/TopBar";
 import SiteLoader from "@/components/SiteLoader";
@@ -39,17 +37,6 @@ export default function Home() {
 				window.history.replaceState(null, "", window.location.pathname + window.location.search);
 			}
 		}
-	}, []);
-
-	useEffect(() => {
-		if (typeof window === "undefined") return;
-		const unsubscribe = onAuthStateChanged(auth, (user) => {
-			if (user) {
-				signOut(auth).catch(() => {});
-			}
-			localStorage.removeItem("adminAuth");
-		});
-		return () => unsubscribe();
 	}, []);
 
 	return (

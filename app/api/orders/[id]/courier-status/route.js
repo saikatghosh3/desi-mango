@@ -14,6 +14,19 @@ const getStatusPath = (courier) => {
   return null;
 };
 
+const COURIER_STATUS_MAP = {
+  delivered: "delivered",
+  partial_delivered: "delivered",
+  cancelled: "cancelled",
+  cancelled_approval_pending: "cancelled",
+  unknown_approval_pending: "cancelled",
+};
+
+const STATUS_NOTES = {
+  delivered: "কুরিয়ার ডেলিভারি সম্পন্ন হয়েছে",
+  cancelled: "কুরিয়ার কর্তৃক অর্ডার বাতিল হয়েছে",
+};
+
 export async function GET(req, { params }) {
   try {
     await verifyAdminRequest(req);
@@ -67,24 +80,37 @@ export async function GET(req, { params }) {
     }
 
     const checkedAt = new Date();
+    const setFields = {
+      "courier.deliveryStatus": data.delivery_status,
+      "courier.lastStatusResponse": data,
+      "courier.lastStatusCheckedAt": checkedAt,
+      updatedAt: checkedAt,
+    };
+    const pushFields = {
+      "courier.logs": {
+        at: checkedAt,
+        event: "status_checked",
+        message: `Courier status: ${data.delivery_status || "unknown"}`,
+        response: data,
+      },
+    };
+
+    const mappedStatus = COURIER_STATUS_MAP[data.delivery_status];
+    if (mappedStatus && mappedStatus !== order.status) {
+      setFields.status = mappedStatus;
+      if (mappedStatus === "delivered") setFields.deliveredAt = checkedAt;
+      if (mappedStatus === "cancelled") setFields.cancelledAt = checkedAt;
+
+      pushFields.statusHistory = {
+        status: mappedStatus,
+        at: checkedAt,
+        note: STATUS_NOTES[mappedStatus] || `কুরিয়ার: ${data.delivery_status}`,
+      };
+    }
+
     await collection.updateOne(
       { _id: orderObjectId },
-      {
-        $set: {
-          "courier.deliveryStatus": data.delivery_status,
-          "courier.lastStatusResponse": data,
-          "courier.lastStatusCheckedAt": checkedAt,
-          updatedAt: checkedAt,
-        },
-        $push: {
-          "courier.logs": {
-            at: checkedAt,
-            event: "status_checked",
-            message: `Courier status: ${data.delivery_status || "unknown"}`,
-            response: data,
-          },
-        },
-      },
+      { $set: setFields, $push: pushFields },
     );
 
     return NextResponse.json({

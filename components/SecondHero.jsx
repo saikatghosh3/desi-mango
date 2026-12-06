@@ -22,7 +22,7 @@ export default function SecondHero({ onOrderClick }) {
             </div>
 
             <div className="space-y-4">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold leading-snug text-stone-900">
+              <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-stone-900">
                 রাজশাহীর সেরা স্বাদের{" "}
                 <span className="text-orange-600">হিমসাগর ও ল্যাংড়া</span>
               </h2>

@@ -73,7 +73,7 @@ export default function ReviewSection() {
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-10 pb-8 border-b border-stone-200">
           <div>
             <p className="text-[12px] font-semibold tracking-[0.18em] uppercase text-[#a07c3a] mb-2">কাস্টমার ফিডব্যাক</p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-900 tracking-tight">
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-stone-900 tracking-tight">
               ক্রেতাদের মতামত
             </h2>
             <p className="mt-3 text-sm sm:text-base text-stone-600 max-w-2xl">

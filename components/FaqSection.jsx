@@ -61,7 +61,7 @@ export default function FaqSection() {
                 সাহায্য ও জিজ্ঞাসা
               </span>
 
-              <h2 className="text-2xl font-bold leading-tight tracking-tight text-stone-900 sm:text-3xl lg:text-[2.5rem]">
+              <h2 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl lg:text-3xl">
                 সাধারণ <span className="text-[#a07c3a]">জিজ্ঞাসা</span>
               </h2>
               <p className="mt-4 max-w-md text-sm leading-relaxed text-stone-600 sm:text-base">

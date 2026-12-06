@@ -1,6 +1,6 @@
 'use client';
 
-import { User, Phone, MapPin, Truck, Banknote, Check, ArrowRight } from 'lucide-react';
+import { User, Phone, Mail, MapPin, Truck, Banknote, Check, ArrowRight } from 'lucide-react';
 
 export default function BillingForm({
   formData,
@@ -53,6 +53,24 @@ export default function BillingForm({
                 required
               />
             </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-stone-700 mb-1.5">
+              ইমেইল <span className="text-rose-500">*</span>
+            </label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                className="w-full pl-10 pr-4 py-3 border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none transition bg-[#FAF8F3]/50 focus:bg-white"
+                placeholder="you@example.com"
+                value={formData.email || ''}
+                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                required
+              />
+            </div>
+            <p className="text-[11px] text-stone-400 mt-1">অর্ডার আপডেট ও ভবিষ্যৎ যোগাযোগের জন্য</p>
           </div>
 
           <div>

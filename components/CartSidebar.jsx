@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useCartStore } from '../app/store/cardStore';
 import { addToCart, trackCustom } from '../lib/fpixel';
 import { orderSchema } from '../lib/schemas';
+import { computeCouponDiscount, normalizeCouponCode } from '../lib/coupons';
 import {
   X,
   ShoppingBag,
@@ -14,11 +15,14 @@ import {
   Trash2,
   User,
   Phone,
+  Mail,
   MapPin,
   Truck,
   Check,
   ArrowRight,
   Banknote,
+  BadgePercent,
+  Loader2,
 } from 'lucide-react';
 
 export default function CartSidebar() {
@@ -39,8 +43,14 @@ export default function CartSidebar() {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
+    email: '',
     address: '',
   });
+  const [couponInput, setCouponInput] = useState('');
+  const [coupon, setCoupon] = useState(null);
+  const [couponError, setCouponError] = useState('');
+  const [couponMessage, setCouponMessage] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -73,7 +83,63 @@ export default function CartSidebar() {
 
   const subtotal = items.reduce((sum, p) => sum + p.price * p.quantity, 0);
   const shipping = shippingLocation === 'inside' ? 60 : 100;
-  const total = subtotal + shipping;
+  const discount = coupon ? computeCouponDiscount(coupon, subtotal) : 0;
+  const total = Math.max(0, subtotal + shipping - discount);
+
+  useEffect(() => {
+    if (!coupon) return;
+    const stillValid =
+      subtotal >= (coupon.minOrder || 0) && computeCouponDiscount(coupon, subtotal) > 0;
+    if (!stillValid) {
+      setCoupon(null);
+      setCouponMessage('');
+      setCouponError('কার্ট পরিবর্তনের কারণে কুপনটি সরানো হয়েছে');
+    }
+  }, [subtotal, coupon]);
+
+  const handleApplyCoupon = async (e) => {
+    e.preventDefault();
+    const code = normalizeCouponCode(couponInput);
+
+    if (!code) {
+      setCouponError('কুপন কোড দিন');
+      setCouponMessage('');
+      return;
+    }
+
+    setCouponLoading(true);
+    setCouponError('');
+    setCouponMessage('');
+
+    try {
+      const res = await fetch('/api/coupons/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, subtotal, shippingLocation }),
+      });
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.success) {
+        throw new Error(data?.message || 'কুপন প্রয়োগ করা যায়নি');
+      }
+
+      setCoupon(data.coupon);
+      setCouponInput('');
+      setCouponMessage(data.message || 'কুপন প্রয়োগ হয়েছে');
+    } catch (err) {
+      setCoupon(null);
+      setCouponError(err.message || 'কুপন প্রয়োগ করা যায়নি');
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const handleRemoveCoupon = () => {
+    setCoupon(null);
+    setCouponInput('');
+    setCouponError('');
+    setCouponMessage('');
+  };
 
   const handleQuantityChange = (product, delta) => {
     updateDelta(product._id, delta);
@@ -108,6 +174,7 @@ export default function CartSidebar() {
       total,
       shipping,
       shippingLocation,
+      couponCode: coupon?.code || '',
     };
 
     const validation = orderSchema.safeParse(orderData);
@@ -339,6 +406,26 @@ export default function CartSidebar() {
 
               <div>
                 <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  ইমেইল <span className="text-rose-500">*</span>
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    className="w-full pl-9 pr-3 py-2.5 border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none"
+                    placeholder="you@example.com"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    required
+                  />
+                </div>
+                <p className="text-[11px] text-stone-400 mt-1">
+                  অর্ডার আপডেট ও ভবিষ্যৎ যোগাযোগের জন্য
+                </p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-stone-700 mb-1">
                   সম্পূর্ণ ঠিকানা <span className="text-rose-500">*</span>
                 </label>
                 <div className="relative">
@@ -400,8 +487,69 @@ export default function CartSidebar() {
 
               <div className="flex items-center gap-2.5 p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 text-xs text-emerald-900 font-medium">
                 <Banknote className="w-4 h-4 text-emerald-700 shrink-0" />
-                <span>ক্যাশ অন ডেলিভারি — হাতে পেয়ে টাকা পরিশোধ</span>
+                <span>ক্যাশ অন ডেলিভারি — হাতে পেয়ে টাকা পরিশোধ</span>
               </div>
+            </div>
+
+            {/* Coupon */}
+            <div className="bg-white rounded-2xl border border-stone-200/80 p-4 space-y-3">
+              <h3 className="font-bold text-stone-900 text-sm border-b border-stone-100 pb-2.5 flex items-center gap-2">
+                <BadgePercent className="w-4 h-4 text-emerald-700" />
+                কুপন কোড
+              </h3>
+
+              {coupon ? (
+                <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-emerald-800">{coupon.code}</p>
+                      <p className="text-[11px] text-emerald-700 mt-0.5">
+                        {coupon.description || 'কুপন সফলভাবে প্রয়োগ হয়েছে'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleRemoveCoupon}
+                      className="text-xs font-bold text-rose-600 hover:text-rose-700 shrink-0 cursor-pointer"
+                    >
+                      সরান
+                    </button>
+                  </div>
+                  <p className="text-xs font-bold text-emerald-800 mt-1.5">
+                    ছাড়: ৳{discount.toLocaleString()}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleApplyCoupon(e);
+                      }
+                    }}
+                    placeholder="কুপন কোড লিখুন"
+                    className="flex-1 min-w-0 px-3 py-2.5 border border-stone-200 rounded-xl text-sm uppercase tracking-wide focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    disabled={couponLoading}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-[#132A1E] hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition-colors disabled:opacity-60 cursor-pointer shrink-0"
+                  >
+                    {couponLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'প্রয়োগ'}
+                  </button>
+                </div>
+              )}
+
+              {couponError && (
+                <p className="text-[11px] font-semibold text-rose-600">{couponError}</p>
+              )}
+              {couponMessage && !couponError && (
+                <p className="text-[11px] font-semibold text-emerald-700">{couponMessage}</p>
+              )}
             </div>
           </form>
         </div>
@@ -419,6 +567,14 @@ export default function CartSidebar() {
               </span>
               <span className="font-semibold text-emerald-700">৳{shipping}</span>
             </div>
+            {coupon && discount > 0 && (
+              <div className="flex justify-between text-emerald-700">
+                <span className="inline-flex items-center gap-1">
+                  <BadgePercent className="w-3.5 h-3.5" /> কুপন ({coupon.code})
+                </span>
+                <span className="font-semibold">-৳{discount}</span>
+              </div>
+            )}
             <div className="flex justify-between items-center pt-2 border-t border-stone-100">
               <span className="font-bold text-stone-900 text-sm sm:text-base">সর্বমোট বিল</span>
               <span className="text-xl font-bold text-emerald-800">৳{total}</span>

@@ -162,7 +162,7 @@ export async function POST(req, { params }) {
       { _id: orderObjectId },
       {
         $set: {
-          status: "delivered",
+          status: "shipped",
           updatedAt: sentAt,
           "courier.provider": "steadfast",
           "courier.status": "sent",
@@ -189,6 +189,11 @@ export async function POST(req, { params }) {
             attemptUsed: courierResult.attempt,
             consignmentId: consignment.consignment_id,
             trackingCode: consignment.tracking_code,
+          },
+          statusHistory: {
+            status: "shipped",
+            at: sentAt,
+            note: "কুরিয়ারে হস্তান্তর করা হয়েছে",
           },
         },
       },

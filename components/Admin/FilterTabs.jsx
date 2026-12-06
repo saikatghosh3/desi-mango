@@ -1,10 +1,12 @@
-import { Clock, CheckCircle2, Truck } from 'lucide-react';
+import { Clock, CheckCircle2, Truck, PackageCheck, XCircle } from 'lucide-react';
 
 export default function TabList({ activeTab, setActiveTab }) {
   const tabs = [
     { id: 'pending', label: 'Pending', icon: Clock },
     { id: 'confirmed', label: 'Confirmed', icon: CheckCircle2 },
-    { id: 'delivered', label: 'Delivered', icon: Truck },
+    { id: 'shipped', label: 'Shipped', icon: Truck },
+    { id: 'delivered', label: 'Delivered', icon: PackageCheck },
+    { id: 'cancelled', label: 'Cancelled', icon: XCircle },
   ];
 
   return (

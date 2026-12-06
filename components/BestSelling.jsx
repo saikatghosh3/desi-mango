@@ -110,7 +110,7 @@ export default function BestSelling({ onOrderClick }) {
           <span className="inline-flex items-center px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold mb-3">
             জনপ্রিয় সংগ্রহ
           </span>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-stone-900 tracking-tight">
+          <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-stone-900 tracking-tight">
             আমাদের সেরা আমগুলো
           </h2>
           <p className="mt-3 text-sm sm:text-base text-stone-600">

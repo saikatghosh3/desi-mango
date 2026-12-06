@@ -166,7 +166,7 @@ const services = [
 
 export default function SafetySection() {
   return (
-    <section className="w-full bg-[#FAF8F3] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-24" id="safety">
+    <section className="w-full bg-[#FAF8F3] px-4 py-16 sm:px-6 lg:px-8 lg:py-24" id="safety">
       <div className="mx-auto max-w-7xl">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           {/* Left: intro */}
@@ -175,7 +175,7 @@ export default function SafetySection() {
               <BadgeCheck className="h-3.5 w-3.5" />
               সুরক্ষা ও সেবা
             </span>
-            <h2 className="text-2xl font-bold leading-tight tracking-tight text-stone-900 sm:text-3xl lg:text-4xl">
+            <h2 className="text-xl font-bold tracking-tight text-stone-900 sm:text-2xl lg:text-3xl">
               আমাদের ডেলিভারি ও নিশ্চয়তা
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-stone-600 sm:text-base">

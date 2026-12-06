@@ -13,7 +13,7 @@ export default function Footer() {
           <div className="space-y-5">
             <div>
               <h2 className="text-2xl font-bold text-white tracking-tight">
-                মিষ্টি<span className="text-orange-400">আম</span>
+                দেশি <span className="text-orange-400">আম</span>
               </h2>
               <p className="text-xs font-medium text-emerald-300 mt-1">রাজশাহীর খাঁটি ফরমালিন-মুক্ত আম</p>
             </div>
@@ -60,6 +60,7 @@ export default function Footer() {
                 { label: "আমের বৈশিষ্ট্য", href: "/#why" },
                 { label: "প্যাকেজিং", href: "/#packaging" },
                 { label: "অর্ডার করুন", href: "/#products" },
+                { label: "অর্ডার ট্র্যাক", href: "/track" },
               ].map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="hover:text-orange-300 transition-colors inline-flex items-center gap-1.5">
@@ -112,7 +113,7 @@ export default function Footer() {
         </div>
 
         <div className="pt-6 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-emerald-100/55">
-          <p>© {currentYear} মিষ্টিআম। সর্বস্বত্ব সংরক্ষিত।</p>
+          <p>© {currentYear} দেশি আম। সর্বস্বত্ব সংরক্ষিত।</p>
           <div className="flex items-center gap-5">
             <Link href="/privacy-policy" className="hover:text-white transition-colors">প্রাইভেসি পলিসি</Link>
             <Link href="/terms" className="hover:text-white transition-colors">শর্তাবলী</Link>

@@ -1,4 +1,40 @@
-import { Trash2, Eye, Truck, Package, Send, RefreshCw, User, Phone } from 'lucide-react';
+import {
+  Trash2,
+  Eye,
+  Truck,
+  Package,
+  Send,
+  RefreshCw,
+  User,
+  Phone,
+  Mail,
+  XCircle,
+} from 'lucide-react';
+import { getOrderStatusMeta } from '../../lib/orderStatus';
+
+const STATUS_STYLES = {
+  pending: 'bg-amber-50 text-amber-700 border-amber-200',
+  confirmed: 'bg-sky-50 text-sky-700 border-sky-200',
+  processing: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+  shipped: 'bg-violet-50 text-violet-700 border-violet-200',
+  out_for_delivery: 'bg-orange-50 text-orange-700 border-orange-200',
+  delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
+};
+
+function StatusBadge({ status }) {
+  const meta = getOrderStatusMeta(status);
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${
+        STATUS_STYLES[status] || STATUS_STYLES.pending
+      }`}
+    >
+      <span className="w-1.5 h-1.5 rounded-full bg-current" />
+      {meta.short}
+    </span>
+  );
+}
 
 export default function OrderTable({
   data,
@@ -10,26 +46,6 @@ export default function OrderTable({
   activeTab,
   courierLoadingId,
 }) {
-  const getStatusBadge = (status) => {
-    const styles = {
-      pending: 'bg-amber-50 text-amber-700 border-amber-200',
-      confirmed: 'bg-sky-50 text-sky-700 border-sky-200',
-      delivered: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-      shipped: 'bg-purple-50 text-purple-700 border-purple-200',
-    };
-
-    return (
-      <span
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
-          styles[status] || styles.pending
-        }`}
-      >
-        <span className="w-1.5 h-1.5 rounded-full bg-current" />
-        {status?.charAt(0).toUpperCase() + status?.slice(1)}
-      </span>
-    );
-  };
-
   if (!data || data.length === 0) {
     return (
       <div className="py-16 text-center">
@@ -43,6 +59,123 @@ export default function OrderTable({
       </div>
     );
   }
+
+  const shortId = (orderId) => orderId?.slice(-8).toUpperCase();
+
+  const renderMobileActions = (item, orderId, isCourierLoading, isSentToCourier) => (
+    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">
+      <button
+        type="button"
+        onClick={() => onView(item)}
+        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+      >
+        <Eye className="w-3.5 h-3.5" /> View
+      </button>
+
+      {activeTab === 'pending' && (
+        <button
+          type="button"
+          onClick={() => onUpdateStatus(orderId, 'confirmed')}
+          className="flex-1 px-3 py-1.5 bg-[#132A1E] text-white text-xs font-semibold rounded-lg cursor-pointer"
+        >
+          Confirm Order
+        </button>
+      )}
+
+      {activeTab === 'confirmed' && (
+        <>
+          <button
+            type="button"
+            onClick={() => onSendToCourier(orderId)}
+            disabled={isCourierLoading || isSentToCourier}
+            className="flex-1 px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold rounded-lg disabled:opacity-50 cursor-pointer"
+          >
+            {isCourierLoading
+              ? 'Sending...'
+              : isSentToCourier
+                ? 'Courier Sent'
+                : 'Send Courier'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onUpdateStatus(orderId, 'delivered')}
+            className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg cursor-pointer"
+          >
+            Deliver
+          </button>
+        </>
+      )}
+
+      {activeTab === 'shipped' && (
+        <>
+          {isSentToCourier && (
+            <button
+              type="button"
+              onClick={() => onCheckCourierStatus(orderId)}
+              disabled={isCourierLoading}
+              className="px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold rounded-lg inline-flex items-center gap-1 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isCourierLoading ? 'animate-spin' : ''}`} />
+              Sync
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onUpdateStatus(orderId, 'delivered')}
+            className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg cursor-pointer"
+          >
+            Deliver
+          </button>
+        </>
+      )}
+
+      {activeTab === 'delivered' && (
+        <>
+          {isSentToCourier && (
+            <button
+              type="button"
+              onClick={() => onCheckCourierStatus(orderId)}
+              disabled={isCourierLoading}
+              className="px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold rounded-lg inline-flex items-center gap-1 cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isCourierLoading ? 'animate-spin' : ''}`} />
+              Sync
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => onDelete(orderId)}
+            className="ml-auto p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+            title="Delete Order"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </>
+      )}
+
+      {['pending', 'confirmed', 'shipped'].includes(activeTab) && (
+        <button
+          type="button"
+          onClick={() => onUpdateStatus(orderId, 'cancelled')}
+          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+          title="Cancel Order"
+        >
+          <XCircle className="w-4 h-4" />
+        </button>
+      )}
+
+      {activeTab === 'cancelled' && (
+        <button
+          type="button"
+          onClick={() => onDelete(orderId)}
+          className="ml-auto p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg cursor-pointer"
+          title="Delete Order"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  );
 
   return (
     <>
@@ -61,19 +194,22 @@ export default function OrderTable({
               className="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-4 space-y-3"
             >
               <div className="flex items-start justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <span className="font-mono text-xs font-bold text-slate-500">
-                    #{orderId?.slice(-8).toUpperCase()}
+                    #{item.orderId || shortId(orderId)}
                   </span>
-                  <h4 className="font-bold text-slate-900 text-base mt-0.5">
+                  <h4 className="font-bold text-slate-900 text-base mt-0.5 truncate">
                     {item.customer?.name || 'Unknown Guest'}
                   </h4>
                   <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
                     <Phone className="w-3 h-3" /> {item.customer?.phone || 'No phone'}
                   </p>
+                  <p className="text-xs text-slate-500 flex items-center gap-1 mt-0.5 truncate">
+                    <Mail className="w-3 h-3" /> {item.customer?.email || 'No email'}
+                  </p>
                 </div>
-                <div className="text-right">
-                  {getStatusBadge(item.status)}
+                <div className="text-right shrink-0">
+                  <StatusBadge status={item.status} />
                   <p className="font-bold text-slate-900 text-base mt-1.5">
                     ৳{item.total?.toLocaleString() || 0}
                   </p>
@@ -88,75 +224,7 @@ export default function OrderTable({
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">
-                <button
-                  type="button"
-                  onClick={() => onView(item)}
-                  className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5"
-                >
-                  <Eye className="w-3.5 h-3.5" /> View
-                </button>
-
-                {activeTab === 'pending' && (
-                  <button
-                    type="button"
-                    onClick={() => onUpdateStatus(orderId, 'confirmed')}
-                    className="flex-1 px-3 py-1.5 bg-[#132A1E] text-white text-xs font-semibold rounded-lg"
-                  >
-                    Confirm Order
-                  </button>
-                )}
-
-                {activeTab === 'confirmed' && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => onSendToCourier(orderId)}
-                      disabled={isCourierLoading || isSentToCourier}
-                      className="flex-1 px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold rounded-lg disabled:opacity-50"
-                    >
-                      {isCourierLoading
-                        ? 'Sending...'
-                        : isSentToCourier
-                        ? 'Courier Sent'
-                        : 'Send Courier'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onUpdateStatus(orderId, 'delivered')}
-                      className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-semibold rounded-lg"
-                    >
-                      Deliver
-                    </button>
-                  </>
-                )}
-
-                {activeTab === 'delivered' && (
-                  <>
-                    {isSentToCourier && (
-                      <button
-                        type="button"
-                        onClick={() => onCheckCourierStatus(orderId)}
-                        disabled={isCourierLoading}
-                        className="px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold rounded-lg inline-flex items-center gap-1"
-                      >
-                        <RefreshCw
-                          className={`w-3.5 h-3.5 ${isCourierLoading ? 'animate-spin' : ''}`}
-                        />
-                        Sync
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onDelete(orderId)}
-                      className="ml-auto p-1.5 text-rose-600 hover:bg-rose-50 rounded-lg"
-                      title="Delete Order"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </>
-                )}
-              </div>
+              {renderMobileActions(item, orderId, isCourierLoading, isSentToCourier)}
             </div>
           );
         })}
@@ -199,7 +267,7 @@ export default function OrderTable({
                 <tr key={orderId} className="hover:bg-slate-50/80 transition-colors">
                   <td className="px-5 py-4 whitespace-nowrap">
                     <span className="font-mono text-sm font-bold text-slate-900 block">
-                      #{orderId?.slice(-8).toUpperCase()}
+                      #{item.orderId || shortId(orderId)}
                     </span>
                     <span className="text-xs text-slate-500 inline-flex items-center gap-1 mt-0.5">
                       <Package className="w-3 h-3" /> {itemCount} Products
@@ -211,12 +279,15 @@ export default function OrderTable({
                       <div className="w-9 h-9 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-600 shrink-0">
                         <User className="w-4 h-4" />
                       </div>
-                      <div>
+                      <div className="min-w-0">
                         <p className="text-sm font-semibold text-slate-900">
                           {item.customer?.name || 'Unknown Guest'}
                         </p>
                         <p className="text-xs text-slate-500 flex items-center gap-1">
                           <Phone className="w-3 h-3" /> {item.customer?.phone || 'No phone'}
+                        </p>
+                        <p className="text-xs text-slate-500 flex items-center gap-1 truncate">
+                          <Mail className="w-3 h-3" /> {item.customer?.email || 'No email'}
                         </p>
                       </div>
                     </div>
@@ -226,10 +297,18 @@ export default function OrderTable({
                     <p className="text-sm font-bold text-slate-900">
                       ৳{item.total?.toLocaleString() || 0}
                     </p>
-                    <p className="text-[11px] text-slate-400 font-medium">Cash on Delivery</p>
+                    {item.discount > 0 ? (
+                      <p className="text-[11px] text-emerald-600 font-semibold">
+                        {item.coupon?.code || 'Coupon'} −৳{item.discount.toLocaleString()}
+                      </p>
+                    ) : (
+                      <p className="text-[11px] text-slate-400 font-medium">Cash on Delivery</p>
+                    )}
                   </td>
 
-                  <td className="px-5 py-4 whitespace-nowrap">{getStatusBadge(item.status)}</td>
+                  <td className="px-5 py-4 whitespace-nowrap">
+                    <StatusBadge status={item.status} />
+                  </td>
 
                   <td className="px-5 py-4 whitespace-nowrap">
                     {item.courier?.deliveryStatus ? (
@@ -280,10 +359,35 @@ export default function OrderTable({
                               {isCourierLoading
                                 ? 'Sending...'
                                 : isSentToCourier
-                                ? 'Sent'
-                                : 'Send Courier'}
+                                  ? 'Sent'
+                                  : 'Send Courier'}
                             </span>
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => onUpdateStatus(orderId, 'delivered')}
+                            className="h-8 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                          >
+                            Deliver
+                          </button>
+                        </>
+                      )}
+
+                      {activeTab === 'shipped' && (
+                        <>
+                          {isSentToCourier && (
+                            <button
+                              type="button"
+                              onClick={() => onCheckCourierStatus(orderId)}
+                              disabled={isCourierLoading}
+                              className="w-8 h-8 flex items-center justify-center text-amber-700 hover:bg-amber-50 border border-amber-200 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
+                              title="Sync Courier Status"
+                            >
+                              <RefreshCw
+                                className={`w-3.5 h-3.5 ${isCourierLoading ? 'animate-spin' : ''}`}
+                              />
+                            </button>
+                          )}
                           <button
                             type="button"
                             onClick={() => onUpdateStatus(orderId, 'delivered')}
@@ -318,6 +422,28 @@ export default function OrderTable({
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </>
+                      )}
+
+                      {['pending', 'confirmed', 'shipped'].includes(activeTab) && (
+                        <button
+                          type="button"
+                          onClick={() => onUpdateStatus(orderId, 'cancelled')}
+                          className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          title="Cancel Order"
+                        >
+                          <XCircle className="w-4 h-4" />
+                        </button>
+                      )}
+
+                      {activeTab === 'cancelled' && (
+                        <button
+                          type="button"
+                          onClick={() => onDelete(orderId)}
+                          className="w-8 h-8 flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                          title="Delete Order"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       )}
                     </div>
                   </td>

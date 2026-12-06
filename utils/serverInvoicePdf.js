@@ -71,10 +71,10 @@ export const generateInvoicePdfBase64 = async (order) => {
   const billW = 88;
 
   fill(doc, C.light);
-  doc.rect(billX, billY, billW, 40, "F");
+  doc.rect(billX, billY, billW, 48, "F");
   draw(doc, C.border);
   doc.setLineWidth(0.3);
-  doc.rect(billX, billY, billW, 40, "S");
+  doc.rect(billX, billY, billW, 48, "S");
 
   fill(doc, C.dark);
   doc.rect(billX, billY, billW, 8, "F");
@@ -92,21 +92,22 @@ export const generateInvoicePdfBase64 = async (order) => {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
   doc.text(`Phone: ${order.customer?.phone || "-"}`, billX + 4, billY + 21);
+  doc.text(`Email: ${order.customer?.email || "-"}`, billX + 4, billY + 27);
 
   const addressLines = doc.splitTextToSize(
     `Address: ${order.customer?.address || "-"}`,
     billW - 8,
   );
-  doc.text(addressLines, billX + 4, billY + 27);
+  doc.text(addressLines, billX + 4, billY + 33);
 
   const summaryX = 110;
   const summaryW = 86;
 
   fill(doc, C.light);
-  doc.rect(summaryX, billY, summaryW, 40, "F");
+  doc.rect(summaryX, billY, summaryW, 48, "F");
   draw(doc, C.border);
   doc.setLineWidth(0.3);
-  doc.rect(summaryX, billY, summaryW, 40, "S");
+  doc.rect(summaryX, billY, summaryW, 48, "S");
 
   fill(doc, C.dark);
   doc.rect(summaryX, billY, summaryW, 8, "F");
@@ -142,7 +143,7 @@ export const generateInvoicePdfBase64 = async (order) => {
   autoTable(doc, {
     head: [["#", "Product Name", "Qty", "Unit Price", "Total"]],
     body: tableRows,
-    startY: 103,
+    startY: 111,
     margin: { left: ML, right: ML },
     tableWidth: MR - ML,
     styles: { font: "helvetica", fontSize: 9, textColor: C.dark, cellPadding: 3.5 },
@@ -172,11 +173,15 @@ export const generateInvoicePdfBase64 = async (order) => {
   const shipping = order.shipping || 0;
   const total = order.total ?? subtotal + shipping;
 
+  const invoiceDiscount = Number(order.discount) || 0;
+  const hasInvoiceDiscount = invoiceDiscount > 0;
+  const totalsBoxHeight = hasInvoiceDiscount ? 42 : 32;
+
   fill(doc, C.light);
-  doc.rect(118, summaryY, MR - 118, 32, "F");
+  doc.rect(118, summaryY, MR - 118, totalsBoxHeight, "F");
   draw(doc, C.border);
   doc.setLineWidth(0.3);
-  doc.rect(118, summaryY, MR - 118, 32, "S");
+  doc.rect(118, summaryY, MR - 118, totalsBoxHeight, "S");
 
   const drawSummaryRow = (label, value, y, bold = false) => {
     text(doc, bold ? C.dark : C.muted);
@@ -191,9 +196,21 @@ export const generateInvoicePdfBase64 = async (order) => {
 
   drawSummaryRow("Subtotal", `Taka:${subtotal.toLocaleString()}`, summaryY + 9);
   drawSummaryRow("Shipping", `Taka:${shipping.toLocaleString()}`, summaryY + 17);
+
+  if (hasInvoiceDiscount) {
+    const couponLabel = order.coupon?.code ? `Discount (${order.coupon.code})` : "Discount";
+    drawSummaryRow(couponLabel, `-Taka:${invoiceDiscount.toLocaleString()}`, summaryY + 25);
+  }
+
+  const dividerY = hasInvoiceDiscount ? summaryY + 29 : summaryY + 20;
   draw(doc, C.border);
-  doc.line(122, summaryY + 20, MR - 2, summaryY + 20);
-  drawSummaryRow("Grand Total", `Taka:${total.toLocaleString()}`, summaryY + 28, true);
+  doc.line(122, dividerY, MR - 2, dividerY);
+  drawSummaryRow(
+    "Grand Total",
+    `Taka:${total.toLocaleString()}`,
+    hasInvoiceDiscount ? summaryY + 37 : summaryY + 28,
+    true,
+  );
 
   const footerY = 272;
   fill(doc, C.mid);

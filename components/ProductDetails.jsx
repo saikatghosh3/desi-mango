@@ -39,7 +39,7 @@ export default function ProductDetails({ onOrderClick }) {
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>কেন দেশি আম আলাদা?</span>
                 </span>
-                <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold text-stone-900 leading-snug">
+                <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-stone-900">
                   বাজারের আম কিনতে গিয়ে কি এমন সমস্যায় পড়েন?
                 </h2>
               </div>

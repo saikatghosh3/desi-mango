@@ -6,7 +6,17 @@ import { downloadInvoice } from '../../utils/pdfGenerator';
 import toast, { Toaster } from 'react-hot-toast';
 import Link from 'next/link';
 import { purchase, trackDownloadInvoice } from '../../lib/fpixel';
-import { CheckCircle2, Download, ArrowLeft, MapPin, Phone, User, Package } from 'lucide-react';
+import {
+  CheckCircle2,
+  Download,
+  ArrowLeft,
+  MapPin,
+  Phone,
+  Mail,
+  User,
+  Package,
+  Truck,
+} from 'lucide-react';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -76,6 +86,10 @@ function SuccessContent() {
     );
   }
 
+  const trackHref = `/track?order=${encodeURIComponent(
+    order._id || orderId || '',
+  )}${token ? `&token=${encodeURIComponent(token)}` : ''}`;
+
   return (
     <div className="min-h-screen bg-[#FAF8F3] py-10 px-4 sm:px-6">
       <Toaster />
@@ -108,6 +122,12 @@ function SuccessContent() {
                   সর্বমোট বিল
                 </p>
                 <p className="font-bold text-2xl text-emerald-800 mt-0.5">৳{order.total}</p>
+                {order.discount > 0 && (
+                  <p className="text-xs font-semibold text-emerald-700 mt-0.5">
+                    কুপন ছাড় {order.coupon?.code ? `(${order.coupon.code})` : ''}: −৳
+                    {Number(order.discount).toLocaleString()}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -131,6 +151,14 @@ function SuccessContent() {
                 <span>হোম পেজে ফিরুন</span>
               </Link>
             </div>
+
+            <Link
+              href={trackHref}
+              className="mt-3 w-full py-3.5 px-5 bg-[#132A1E] hover:bg-emerald-800 text-white rounded-xl font-bold text-sm transition-colors inline-flex items-center justify-center gap-2"
+            >
+              <Truck className="w-4 h-4 text-amber-300" />
+              <span>অর্ডার লাইভ ট্র্যাক করুন</span>
+            </Link>
           </div>
 
           {/* Details */}
@@ -148,6 +176,12 @@ function SuccessContent() {
                   <Phone className="w-4 h-4 text-stone-400" />
                   <span>{order.customer.phone}</span>
                 </p>
+                {order.customer.email && (
+                  <p className="flex items-center gap-2.5 text-stone-600 break-all">
+                    <Mail className="w-4 h-4 text-stone-400 shrink-0" />
+                    <span>{order.customer.email}</span>
+                  </p>
+                )}
                 <p className="flex items-start gap-2.5 text-stone-600">
                   <MapPin className="w-4 h-4 text-stone-400 shrink-0 mt-0.5" />
                   <span>{order.customer.address}</span>

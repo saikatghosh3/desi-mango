@@ -57,7 +57,7 @@ export default function CheckoutPage() {
     <section className="bg-[#FAF8F3]" id="products">
       <Toaster position="top-right" />
 
-      <div className="py-14 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="py-16 lg:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-bold mb-3">
             <Sparkles className="w-3.5 h-3.5" />

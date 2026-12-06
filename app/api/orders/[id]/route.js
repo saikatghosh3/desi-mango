@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { collections, dbConnect } from "../../../../lib/dbConnect";
 import { isAuthError, verifyAdminRequest } from "../../../../lib/auth/session";
+import { ALL_ORDER_STATUSES, getOrderStatusMeta } from "../../../../lib/orderStatus";
 
-const allowedStatuses = new Set(["pending", "confirmed", "delivered"]);
+const allowedStatuses = new Set(ALL_ORDER_STATUSES);
 
 export async function PATCH(req, { params }) {
   try {
@@ -18,7 +19,9 @@ export async function PATCH(req, { params }) {
       );
     }
 
-    const { status } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const status = body?.status;
+    const note = typeof body?.note === "string" ? body.note.slice(0, 200) : "";
 
     if (!allowedStatuses.has(status)) {
       return NextResponse.json(
@@ -28,17 +31,42 @@ export async function PATCH(req, { params }) {
     }
 
     const collection = await dbConnect(collections.ORDERS);
-    const result = await collection.updateOne(
-      { _id: new ObjectId(id) },
-      { $set: { status, updatedAt: new Date() } },
-    );
+    const orderObjectId = new ObjectId(id);
+    const order = await collection.findOne({ _id: orderObjectId });
 
-    if (result.matchedCount === 0) {
+    if (!order) {
       return NextResponse.json(
         { success: false, message: "Order not found" },
         { status: 404 },
       );
     }
+
+    if (order.status === status) {
+      return NextResponse.json({
+        success: true,
+        message: "Status is already up to date",
+      });
+    }
+
+    const updatedAt = new Date();
+    const setFields = { status, updatedAt };
+
+    if (status === "delivered") setFields.deliveredAt = updatedAt;
+    if (status === "cancelled") setFields.cancelledAt = updatedAt;
+
+    await collection.updateOne(
+      { _id: orderObjectId },
+      {
+        $set: setFields,
+        $push: {
+          statusHistory: {
+            status,
+            at: updatedAt,
+            note: note || getOrderStatusMeta(status).description,
+          },
+        },
+      },
+    );
 
     return NextResponse.json({
       success: true,

@@ -42,7 +42,7 @@ export default function SiteLoader() {
           Rajshahi's Fresh Mango
         </p>
         <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-stone-900">
-          মিষ্টি <span className="text-orange-600">আম</span>
+          দেশি <span className="text-orange-600">আম</span>
         </h1>
         <p className="mt-3 text-sm text-stone-500 max-w-xs">
           সরাসরি রাজশাহীর বাগান থেকে আপনার দোরগোড়়ায়

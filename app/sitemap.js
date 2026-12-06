@@ -7,11 +7,22 @@ export default function sitemap() {
       priority: 1,
     },
     {
-      url: 'https://yourwebsite.com/AddProduct',
+      url: 'https://yourwebsite.com/privacy-policy',
+      lastModified: new Date(),
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: 'https://yourwebsite.com/terms',
+      lastModified: new Date(),
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: 'https://yourwebsite.com/track',
       lastModified: new Date(),
       changeFrequency: 'monthly',
-      priority: 0.8,
+      priority: 0.5,
     },
-    // Add more URLs as needed
   ];
 }

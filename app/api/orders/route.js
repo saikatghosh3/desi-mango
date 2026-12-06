@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { collections, dbConnect } from "../../../lib/dbConnect";
 import { isAuthError, verifyAdminRequest } from "../../../lib/auth/session";
+import { ADMIN_TAB_GROUPS } from "../../../lib/orderStatus";
 
-const allowedStatuses = new Set(["pending", "confirmed", "delivered", "all"]);
+const allowedStatuses = new Set([...Object.keys(ADMIN_TAB_GROUPS), "all"]);
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -28,13 +29,15 @@ export async function GET(request) {
     }
 
     const collection = await dbConnect(collections.ORDERS);
-    const query = status === "all" ? {} : { status };
+    const query =
+      status === "all" ? {} : { status: { $in: ADMIN_TAB_GROUPS[status] } };
 
     if (search) {
       const safeSearch = escapeRegex(search);
       query.$or = [
         { "customer.name": { $regex: safeSearch, $options: "i" } },
         { "customer.phone": { $regex: safeSearch, $options: "i" } },
+        { "customer.email": { $regex: safeSearch, $options: "i" } },
         { "customer.address": { $regex: safeSearch, $options: "i" } },
       ];
     }

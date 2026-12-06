@@ -15,6 +15,8 @@ import {
   Sparkles,
   MessageSquareHeart,
   Inbox,
+  TicketPercent,
+  Users,
 } from 'lucide-react';
 
 export default function AdminShell({
@@ -57,6 +59,18 @@ export default function AdminShell({
       href: '/AddProduct',
       icon: PackagePlus,
       active: pathname === '/AddProduct',
+    },
+    {
+      label: 'Customers',
+      href: '/admin/customers',
+      icon: Users,
+      active: pathname === '/admin/customers',
+    },
+    {
+      label: 'Coupons',
+      href: '/admin/coupons',
+      icon: TicketPercent,
+      active: pathname === '/admin/coupons',
     },
     {
       label: 'Reviews',

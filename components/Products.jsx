@@ -7,7 +7,7 @@ import ProductList from "./ProductList";
 import { useCartStore } from "../app/store/cardStore";
 import { ShoppingBag, Sparkles } from "lucide-react";
 
-export default function CheckoutPage() {
+export default function Products() {
   const [allProducts, setAllProducts] = useState([]);
   const {
     items: selectedProducts,

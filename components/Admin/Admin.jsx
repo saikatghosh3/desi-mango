@@ -5,7 +5,7 @@ import Link from 'next/link';
 import OrderDetailsModal from '../OrderDetailsModal/OrderDetailsModal';
 import AdminShell from './AdminShell';
 import StatsCard from './StatsCard';
-import TabList from './FilterTabs';
+import FilterTabs from './FilterTabs';
 import OrderTable from './OrderTable';
 import { useAuth } from '../../lib/auth/AuthContext';
 import {
@@ -380,7 +380,7 @@ export default function Admin() {
         {/* Orders Management Card */}
         <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
           <div className="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <TabList activeTab={activeTab} setActiveTab={setActiveTab} />
+            <FilterTabs activeTab={activeTab} setActiveTab={setActiveTab} />
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div className="relative w-full sm:w-64">

@@ -8,7 +8,6 @@ __v0_jsx-dev-runtime.ts
 next.user-config.*
 
 # Environment variables
-.env*
 
 # Common ignores
 node_modules
@@ -24,8 +23,16 @@ logs/
 *.tsbuildinfo
 .idea/
 
-.env
 
 .vercel
 
 .vercel
+
+# Environment variables & secrets (added by GitHub Guardian)
+*.env
+!.env.example
+!.env.sample
+.envrc
+.venv/
+venv/
+config.bat
